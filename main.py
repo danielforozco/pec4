@@ -43,9 +43,8 @@ def obtener_item(item_id: int) -> Optional[Item]:
     # endpoint para obtener un item del catalogo digital por su id
     try:
         item = logic.obtener_por_id(item_id)
-        if item is None:
-            raise HTTPException(status_code=404, detail="Item no encontrado")
-        return item
+    except LookupError as e:
+        raise HTTPException(status_code=404, detail=str(e))
     except sqlite3.Error as e:
         raise HTTPException(status_code=500, detail=f"Error al obtener el item: {e}")
 
@@ -59,14 +58,13 @@ def editar_item(item_id: int, item: ItemEntrada) -> Optional[Item]:
     except sqlite3.Error as e:
         raise HTTPException(status_code=500, detail=f"Error al editar el item: {e}")
     
-@app.delete("/items/{item_id}", response_model=bool)
-def eliminar_item(item_id: int) -> bool:
+@app.delete("/items/{item_id}")
+def eliminar_item(item_id: int) -> Dict[str, str]:
     # endpoint para eliminar un item del catalogo digital por su id
     try:
-        eliminado = logic.eliminar(item_id)
-        if not eliminado:
-            raise HTTPException(status_code=404, detail="Item no encontrado")
-        return eliminado
+        logic.eliminar(item_id)
+        return {"mensaje": f"Item con id {item_id} eliminado exitosamente"}
+    except LookupError as e:
+        raise HTTPException(status_code=404, detail=str(e))
     except sqlite3.Error as e:
         raise HTTPException(status_code=500, detail=f"Error al eliminar el item: {e}")
-

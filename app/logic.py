@@ -35,7 +35,7 @@ def listar() -> List[Item]:
 def obtener_por_id(item_id: int) -> Optional[Item]:
     # obtiene un item de la base de datos por su id y lo retorna como un objeto Item, o None si no existe
     try:
-        return database.obtener_item_por_id(item_id)
+        item = database.obtener_item_por_id(item_id)
     except sqlite3.Error as e:
         logging.error(f"Error al obtener el item con id {item_id}: {e}")
         raise
