@@ -27,7 +27,7 @@ def crear_tabla_items() -> None:
         conn.execute(sql)
         conn.commit()   
 
-def insertar_item(item: Item) -> Item:
+def insertar_item(item: ItemEntrada) -> Item:
     # inserta un nuevo item en la base de datos y retorna el item con su id asignado
     sql = """
     INSERT INTO items (nombre, descripcion, categoria, precio)

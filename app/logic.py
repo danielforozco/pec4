@@ -16,11 +16,10 @@ def iniciar_db() -> None:
         logging.error(f"Error al crear la tabla de items: {e}")
         raise
 
-def crear(datos: ItemEntrada) -> Item:
+def crear(item: ItemEntrada) -> Item:
     # crea un nuevo item en la base de datos y retorna el item con su id asignado
     try:
-        nuevo_item = Item(**datos.model_dump())
-        return database.insertar_item(nuevo_item)
+        return database.insertar_item(item)
     except sqlite3.Error as e:
         logging.error(f"Error al insertar el item: {e}")
         raise
@@ -41,13 +40,23 @@ def obtener_por_id(item_id: int) -> Optional[Item]:
         logging.error(f"Error al obtener el item con id {item_id}: {e}")
         raise
 
-def editar(item_id: int, datos: ItemEntrada) -> Optional[Item]:
+    if item is None:
+        logging.error(f"Item con id {item_id} no encontrado")
+        raise LookupError(f"Item con id {item_id} no encontrado")
+    return item
+
+def editar(item_id: int, item: ItemEntrada) -> Optional[Item]:
     # edita un item existente en la base de datos y retorna el item actualizado, o None si no existe
     try:
-        item_existente = database.obtener_item_por_id(item_id)
+        item_actualizado = database.actualizar_item(item_id, item)
     except sqlite3.Error as e:
         logging.error(f"Error al obtener el item con id {item_id} para editar: {e}")
         raise
+
+    if item is None:
+        logging.error(f"Item con id {item_id} no encontrado para editar")
+        raise LookupError(f"Item con id {item_id} no encontrado para editar")
+    return item_actualizado
 
 def eliminar(item_id: int) -> bool:
     # elimina un item de la base de datos por su id y retorna True si se eliminó, o False si no existe
