@@ -53,7 +53,7 @@ def editar(item_id: int, item: ItemEntrada) -> Optional[Item]:
         logging.error(f"Error al obtener el item con id {item_id} para editar: {e}")
         raise
 
-    if item is None:
+    if item_actualizado is None:
         logging.error(f"Item con id {item_id} no encontrado para editar")
         raise LookupError(f"Item con id {item_id} no encontrado para editar")
     return item_actualizado
@@ -61,9 +61,13 @@ def editar(item_id: int, item: ItemEntrada) -> Optional[Item]:
 def eliminar(item_id: int) -> bool:
     # elimina un item de la base de datos por su id y retorna True si se eliminó, o False si no existe
     try:
-        return database.eliminar_item(item_id)
+        eliminado = database.eliminar_item(item_id)
     except sqlite3.Error as e:
         logging.error(f"Error al eliminar el item con id {item_id}: {e}")
         raise
 
+    if not eliminado:
+        logging.error(f"Item con id {item_id} no encontrado para eliminar")
+        raise LookupError(f"Item con id {item_id} no encontrado para eliminar")
+    return eliminado
 
